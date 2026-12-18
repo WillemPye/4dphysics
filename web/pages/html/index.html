@@ -3,24 +3,287 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Off-Axis Wave in a Hexagonal Crystal Lattice</title>
+  <title>4D Physics — Chapter 1: Waves</title>
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
       background-color: #0b0f19;
       color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* --- Top Header Bar --- */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: rgba(11, 15, 25, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #334155;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-logo {
+      width: 88px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1.5px solid #38bdf8;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+      background-color: #161f30;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title span {
+      color: #38bdf8;
+    }
+
+    .brand-subtitle {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      letter-spacing: 0.03em;
+    }
+
+    .header-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    /* Mobile Sidebar Toggle Button */
+    .menu-toggle {
+      display: none;
+      background: #161f30;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .menu-toggle:hover {
+      background: #1e293b;
+      border-color: #38bdf8;
+    }
+
+    /* --- Main Workspace Layout (Sidebar + Content) --- */
+    .app-layout {
+      display: flex;
+      flex: 1;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px;
+      gap: 28px;
+      align-items: flex-start;
+    }
+
+    /* --- Left Sidebar Navigation --- */
+    .sidebar {
+      width: 270px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 86px;
+      background: #161f30;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .sidebar-section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      margin-bottom: 8px;
+      padding-left: 8px;
+    }
+
+    .chapter-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chapter-item {
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .chapter-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #94a3b8;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .chapter-link:hover:not(.disabled) {
+      background: rgba(56, 189, 248, 0.08);
+      color: #f1f5f9;
+    }
+
+    .chapter-link.active {
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .chapter-link.disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .status-pill {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #0b0f19;
+      color: #64748b;
+      border: 1px solid #334155;
+    }
+
+    .status-pill.active-pill {
+      background: #38bdf8;
+      color: #0b0f19;
+      border-color: #38bdf8;
+      font-weight: 700;
+    }
+
+    /* Sub-links for sections on current page */
+    .sub-nav {
+      list-style: none;
+      margin-top: 6px;
+      margin-left: 12px;
+      padding-left: 12px;
+      border-left: 1.5px solid #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sub-nav a {
+      display: block;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      color: #94a3b8;
+      text-decoration: none;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .sub-nav a:hover,
+    .sub-nav a.current-section {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid #334155;
+      padding-top: 14px;
+      font-size: 0.78rem;
+      color: #64748b;
+      line-height: 1.45;
+    }
+
+    /* --- Main Content Column --- */
+    .main-content {
+      flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 20px;
+      gap: 24px;
     }
 
+    .chapter-banner {
+      max-width: 800px;
+      width: 100%;
+      background: linear-gradient(135deg, #161f30 0%, #0f172a 100%);
+      border: 1px solid #334155;
+      border-left: 4px solid #38bdf8;
+      border-radius: 12px;
+      padding: 18px 22px;
+    }
+
+    .chapter-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #38bdf8;
+      margin-bottom: 4px;
+    }
+
+    .chapter-heading {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 6px;
+    }
+
+    .chapter-intro {
+      font-size: 0.92rem;
+      color: #94a3b8;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    /* --- Simulation Cards (Preserved Styling) --- */
     .container {
       max-width: 800px;
       width: 100%;
@@ -28,6 +291,7 @@
       border: 1px solid #334155;
       border-radius: 12px;
       padding: 20px;
+      scroll-margin-top: 88px;
     }
 
     h1 {
@@ -51,14 +315,13 @@
       overflow: hidden;
     }
 
-    /* Fixed aspect ratio guarantees layout stability */
     canvas {
       display: block;
       width: 100%;
       height: auto;
       aspect-ratio: 800 / 380;
     }
-
+    
     .legend {
       display: flex;
       flex-wrap: wrap;
@@ -107,7 +370,7 @@
       cursor: pointer;
     }
 
-    button {
+    .controls button {
       background: #38bdf8;
       color: #0b0f19;
       border: none;
@@ -117,59 +380,568 @@
       cursor: pointer;
     }
 
-    button:hover {
+    .controls button:hover {
       background: #7dd3fc;
+    }
+
+    /* Toast notice for upcoming chapters */
+    .toast-notice {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #161f30;
+      color: #f1f5f9;
+      border: 1px solid #38bdf8;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast-notice.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* --- Responsive Breakpoints --- */
+    @media (max-width: 960px) {
+      .app-layout {
+        flex-direction: column;
+        padding: 16px;
+        gap: 18px;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .header-badge {
+        display: none;
+      }
+
+      .sidebar {
+        width: 100%;
+        position: static;
+        display: none;
+      }
+
+      .sidebar.open {
+        display: flex;
+      }
     }
   </style>
 </head>
 <body>
 
-  <div class="container">
-    <h1>Off-Axis Wave Propagation in Hexagonal Lattice</h1>
-    <p>
-      When a wave travels at an angle θ relative to the primary lattice axis, symmetry is broken.
-      Atoms experience <strong>both horizontal (X) and vertical (Y) forces</strong>, tracing out 2D elliptical trajectories (amber paths).
-    </p>
-    
-    <div class="canvas-wrapper">
-      <canvas id="latticeCanvasHex" width="800" height="380"></canvas>
-    </div>
+  <!-- Top Website Header -->
+  <header class="site-header">
+    <a href="#" class="brand">
+      <img
+        src="/static/images/Clanger.jpg"
+        alt="4D Physics Logo"
+        class="brand-logo"
+        onerror="this.onerror=null; this.src='https://placehold.co/88x88/161f30/38bdf8?text=4D';"
+      >
+      <div class="brand-text">
+        <div class="brand-title"><span>4D</span> Physics</div>
+        <div class="brand-subtitle">Interactive Wave &amp; Lattice Mechanics</div>
+      </div>
+    </a>
 
-    <div class="legend">
-      <div class="legend-item">
-        <span class="dot" style="background: #f59e0b;"></span> Highlighted Atom & 2D Orbit
-      </div>
-      <div class="legend-item">
-        <span class="dot" style="background: #38bdf8;"></span> Wavefront Direction Vector (k)
-      </div>
-      <div class="legend-item">
-        <span class="dot" style="background: #f43f5e;"></span> Compressed Bonds
-      </div>
-      <div class="legend-item">
-        <span class="dot" style="background: #3b82f6;"></span> Stretched Bonds
-      </div>
-    </div>
+    <div class="header-badge">Interactive Curriculum</div>
+    <button class="menu-toggle" id="sidebarToggle" aria-expanded="false">☰ Chapters</button>
+  </header>
 
-    <div class="controls">
-      <div class="control-group">
-        <label for="angle">Propagation Angle (θ): <span id="angleVal">25°</span></label>
-        <input type="range" id="angle" min="0" max="60" value="25">
+  <!-- Main Layout: Sidebar + Simulation Content -->
+  <div class="app-layout">
+
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar" id="sidebarNav" aria-label="Course Chapters">
+      <div>
+        <div class="sidebar-section-label">Course Curriculum</div>
+        <ul class="chapter-list">
+          <li class="chapter-item">
+            <a href="#chapter-top" class="chapter-link active">
+              <span>Chapter 1: Waves</span>
+              <span class="status-pill active-pill">Active</span>
+            </a>
+            <ul class="sub-nav">
+              <li><a href="#water-wave" class="section-link current-section">1.1 Water Wave Motion</a></li>
+              <li><a href="#lattice-wave" class="section-link">1.2 Compressive Lattice Wave</a></li>
+              <li><a href="#hex-lattice-wave" class="section-link">1.3 Off-Axis Hexagonal Lattice</a></li>
+            </ul>
+          </li>
+
+          <li class="chapter-item">
+            <a href="#upcoming" class="chapter-link disabled" data-chapter="Chapter 2: Electromagnetism">
+              <span>Chapter 2: Electromagnetism</span>
+              <span class="status-pill">Soon</span>
+            </a>
+          </li>
+
+          <li class="chapter-item">
+            <a href="#upcoming" class="chapter-link disabled" data-chapter="Chapter 3: Quantum Mechanics">
+              <span>Chapter 3: Quantum Mechanics</span>
+              <span class="status-pill">Soon</span>
+            </a>
+          </li>
+
+          <li class="chapter-item">
+            <a href="#upcoming" class="chapter-link disabled" data-chapter="Chapter 4: Spacetime & 4D Geometry">
+              <span>Chapter 4: Spacetime &amp; 4D Geometry</span>
+              <span class="status-pill">Soon</span>
+            </a>
+          </li>
+        </ul>
       </div>
 
-      <div class="control-group">
-        <label for="ampHexLat">Amplitude</label>
-        <input type="range" id="ampHexLat" min="5" max="22" value="15">
+      <div class="sidebar-footer">
+        Adjust wave height, amplitude, speed, and propagation angle in real time to observe particle trajectories and lattice strain.
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content" id="chapter-top">
+
+      <div class="chapter-banner">
+        <div class="chapter-eyebrow">Chapter 1</div>
+        <h2 class="chapter-heading">Waves &amp; Collective Oscillations</h2>
+        <p class="chapter-intro">
+          Explore how energy propagates through continuous fluids and discrete crystal lattices without net transport of matter.
+        </p>
       </div>
 
-      <div class="control-group">
-        <label for="transverse">Ellipticity (Transverse Mix)</label>
-        <input type="range" id="transverse" min="0" max="100" value="45">
+      <!-- Simulation 1: Water Wave Motion -->
+      <div class="container" id="water-wave">
+        <h1>Water Wave Motion: Circular Particle Orbits</h1>
+        <p>Water particles move in circular orbits as a wave passes across the surface. Orange dots trace the orbit rings; notice how particle paths shrink exponentially with depth.</p>
+        
+        <div class="canvas-wrapper" id="wrapper">
+          <canvas id="waveCanvas"></canvas>
+        </div>
+
+        <div class="controls">
+          <div class="control-group">
+            <label for="amp">Wave Height</label>
+            <input type="range" id="amp" min="10" max="40" value="26">
+          </div>
+
+          <div class="control-group">
+            <label for="speed">Wave Speed</label>
+            <input type="range" id="speed" min="1" max="5" value="2">
+          </div>
+
+          <button id="playBtn">Pause</button>
+        </div>
       </div>
 
-      <button id="playBtnHexLat">Pause</button>
-    </div>
+      <!-- Simulation 2: Compressive Wave in Crystal Lattice -->
+      <div class="container" id="lattice-wave">
+        <h1>Compressive (Longitudinal) Wave in a Crystal Lattice</h1>
+        <p>
+          In a compressive wave (phonon), atomic displacements occur parallel to wave travel.
+          Notice how alternating zones of <strong>compression</strong> (dense/red) and <strong>rarefaction</strong> (stretched/blue) move through the lattice while atoms oscillate in place.
+        </p>
+        
+        <div class="canvas-wrapper">
+          <canvas id="latticeCanvas" width="800" height="380"></canvas>
+        </div>
+
+        <div class="legend">
+          <div class="legend-item">
+            <span class="dot" style="background: #f59e0b;"></span> Highlighted Column (Oscillates in Place)
+          </div>
+          <div class="legend-item">
+            <span class="dot" style="background: #f43f5e;"></span> Compressed Bonds
+          </div>
+          <div class="legend-item">
+            <span class="dot" style="background: #3b82f6;"></span> Stretched Bonds
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="control-group">
+            <label for="ampSqLat">Wave Amplitude</label>
+            <input type="range" id="ampSqLat" min="5" max="28" value="18">
+          </div>
+
+          <div class="control-group">
+            <label for="speedSqLat">Wave Speed</label>
+            <input type="range" id="speedSqLat" min="1" max="5" value="2">
+          </div>
+
+          <button id="playBtnSqLat">Pause</button>
+        </div>
+      </div>
+
+      <!-- Simulation 3: Off-Axis Hexagonal Lattice -->
+      <div class="container" id="hex-lattice-wave">
+        <h1>Off-Axis Wave Propagation in Hexagonal Lattice</h1>
+        <p>
+          When a wave travels at an angle θ relative to the primary lattice axis, symmetry is broken.
+          Atoms experience <strong>both horizontal (X) and vertical (Y) forces</strong>, tracing out 2D elliptical trajectories (amber paths).
+        </p>
+        
+        <div class="canvas-wrapper">
+          <canvas id="latticeCanvasHex" width="800" height="380"></canvas>
+        </div>
+
+        <div class="legend">
+          <div class="legend-item">
+            <span class="dot" style="background: #f59e0b;"></span> Highlighted Atom &amp; 2D Orbit
+          </div>
+          <div class="legend-item">
+            <span class="dot" style="background: #38bdf8;"></span> Wavefront Direction Vector (k)
+          </div>
+          <div class="legend-item">
+            <span class="dot" style="background: #f43f5e;"></span> Compressed Bonds
+          </div>
+          <div class="legend-item">
+            <span class="dot" style="background: #3b82f6;"></span> Stretched Bonds
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="control-group">
+            <label for="angle">Propagation Angle (θ): <span id="angleVal">25°</span></label>
+            <input type="range" id="angle" min="0" max="60" value="25">
+          </div>
+
+          <div class="control-group">
+            <label for="ampHexLat">Amplitude</label>
+            <input type="range" id="ampHexLat" min="5" max="22" value="15">
+          </div>
+
+          <div class="control-group">
+            <label for="transverse">Ellipticity (Transverse Mix)</label>
+            <input type="range" id="transverse" min="0" max="100" value="45">
+          </div>
+
+          <button id="playBtnHexLat">Pause</button>
+        </div>
+      </div>
+
+    </main>
   </div>
 
+  <!-- Non-intrusive notification banner -->
+  <div class="toast-notice" id="toastNotice"></div>
+
+  <!-- Sidebar & Navigation Script -->
+  <script>
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebarNav = document.getElementById('sidebarNav');
+    const toastNotice = document.getElementById('toastNotice');
+    let toastTimer = null;
+
+    function showNotice(message) {
+      toastNotice.textContent = message;
+      toastNotice.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastNotice.classList.remove('show');
+      }, 2800);
+    }
+
+    sidebarToggle.addEventListener('click', () => {
+      const isOpen = sidebarNav.classList.toggle('open');
+      sidebarToggle.setAttribute('aria-expanded', isOpen);
+    });
+
+    // Handle placeholder chapters cleanly without alert()
+    document.querySelectorAll('.chapter-link.disabled').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const title = link.getAttribute('data-chapter');
+        showNotice(`${title} is coming soon to 4D Physics.`);
+      });
+    });
+
+    // Highlight active section in sidebar on scroll
+    const sectionLinks = document.querySelectorAll('.section-link');
+    const sections = ['water-wave', 'lattice-wave', 'hex-lattice-wave'].map(id => document.getElementById(id));
+
+    window.addEventListener('scroll', () => {
+      let currentId = sections[0].id;
+      const scrollPos = window.scrollY + 180;
+      for (const sec of sections) {
+        if (sec && sec.offsetTop <= scrollPos) {
+          currentId = sec.id;
+        }
+      }
+      sectionLinks.forEach(link => {
+        link.classList.toggle('current-section', link.getAttribute('href') === `#${currentId}`);
+      });
+    }, { passive: true });
+  </script>
+
+  <!-- Simulation 1 Script: Water Wave Motion -->
+  <script>
+    const canvas = document.getElementById('waveCanvas');
+    const ctx = canvas.getContext('2d');
+    const wrapper = document.getElementById('wrapper');
+    const ampInput = document.getElementById('amp');
+    const speedInput = document.getElementById('speed');
+    const playBtn = document.getElementById('playBtn');
+
+    let running = true;
+    let t = 0;
+
+    function resize() {
+      canvas.width = wrapper.clientWidth || 760;
+      canvas.height = 340;
+    }
+
+    window.addEventListener('resize', resize);
+
+    playBtn.onclick = () => {
+      running = !running;
+      playBtn.textContent = running ? 'Pause' : 'Play';
+    };
+
+    function animate() {
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // Clear Canvas
+      ctx.fillStyle = '#070a12';
+      ctx.fillRect(0, 0, w, h);
+
+      const A = parseFloat(ampInput.value);
+      const spd = parseFloat(speedInput.value) * 0.035;
+      const wavelength = w * 0.45;
+      const k = (2 * Math.PI) / wavelength;
+      const surfaceY = h * 0.35;
+
+      const numCols = 22;
+      const numRows = 6;
+      const colSpacing = w / (numCols - 1);
+      const rowSpacing = 30;
+
+      // Draw Grid of Particles & Orbit Rings
+      for (let r = 0; r < numRows; r++) {
+        const depth = r * rowSpacing;
+        const radius = A * Math.exp(-k * depth);
+
+        for (let c = 0; c < numCols; c++) {
+          const x0 = c * colSpacing;
+          const y0 = surfaceY + depth;
+          const phase = k * x0 - t;
+
+          // Circular orbit coordinates
+          const px = x0 - radius * Math.sin(phase);
+          const py = y0 - radius * Math.cos(phase);
+
+          const isHighlight = (c % 5 === 2);
+
+          // Orbit guide rings
+          if (isHighlight && radius > 2) {
+            ctx.beginPath();
+            ctx.arc(x0, y0, radius, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.8)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+
+          // Particles
+          ctx.beginPath();
+          ctx.arc(px, py, isHighlight ? 4.5 : 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = isHighlight ? '#f59e0b' : '#64748b';
+          ctx.fill();
+        }
+      }
+
+      // Draw Surface Wave Line
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 2) {
+        const phase = k * x - t;
+        const y = surfaceY - A * Math.cos(phase);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      if (running) t += spd;
+      requestAnimationFrame(animate);
+    }
+
+    // Force initialization after DOM loads
+    window.onload = () => {
+      resize();
+      animate();
+    };
+    resize();
+    animate();
+  </script>
+  
+  <!-- Simulation 2 Script: Compressive Wave in Crystal Lattice -->
+  <script>
+    const canvasSqLat = document.getElementById('latticeCanvas');
+    const ctxSqLat = canvasSqLat.getContext('2d');
+    const ampInputSqLat = document.getElementById('ampSqLat');
+    const speedInputSqLat = document.getElementById('speedSqLat');
+    const playBtnSqLat = document.getElementById('playBtnSqLat');
+
+    let runningSqLat = true;
+    let tSqLat = 0;
+
+    playBtnSqLat.onclick = () => {
+      runningSqLat = !runningSqLat;
+      playBtnSqLat.textContent = runningSqLat ? 'Pause' : 'Play';
+    };
+
+    function animateSqLat() {
+      const w = 800;
+      const h = 380;
+
+      // Fill background
+      ctxSqLat.fillStyle = '#070a12';
+      ctxSqLat.fillRect(0, 0, w, h);
+
+      const A = parseFloat(ampInputSqLat.value);
+      const spd = parseFloat(speedInputSqLat.value) * 0.04;
+
+      const numCols = 26;
+      const numRows = 7;
+      const paddingX = 40;
+      const paddingY = 50;
+      
+      const gridWidth = w - paddingX * 2;
+      const gridHeight = h - paddingY * 2 - 50;
+      
+      const spacingX = gridWidth / (numCols - 1);
+      const spacingY = gridHeight / (numRows - 1);
+      
+      const wavelength = gridWidth * 0.5;
+      const k = (2 * Math.PI) / wavelength;
+      const highlightCol = 9;
+
+      // Calculate grid coordinates
+      const grid = [];
+      for (let r = 0; r < numRows; r++) {
+        grid[r] = [];
+        const y = paddingY + r * spacingY;
+
+        for (let c = 0; c < numCols; c++) {
+          const x0 = paddingX + c * spacingX;
+          const phase = k * x0 - tSqLat;
+          const dx = A * Math.sin(phase); // Longitudinal shift
+          grid[r][c] = { x: x0 + dx, y, x0 };
+        }
+      }
+
+      // 1. Draw Equilibrium Reference Line
+      const refX0 = grid[0][highlightCol].x0;
+      ctxSqLat.beginPath();
+      ctxSqLat.setLineDash([4, 4]);
+      ctxSqLat.moveTo(refX0, paddingY - 15);
+      ctxSqLat.lineTo(refX0, paddingY + gridHeight + 15);
+      ctxSqLat.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctxSqLat.lineWidth = 1.5;
+      ctxSqLat.stroke();
+      ctxSqLat.setLineDash([]);
+
+      // 2. Draw Horizontal Bonds (Colored by Strain)
+      for (let r = 0; r < numRows; r++) {
+        for (let c = 0; c < numCols - 1; c++) {
+          const p1 = grid[r][c];
+          const p2 = grid[r][c + 1];
+
+          const dist = p2.x - p1.x;
+          const ratio = dist / spacingX;
+
+          let color;
+          if (ratio < 1) {
+            const factor = Math.min(1, (1 - ratio) * 2.5);
+            color = `rgba(244, 63, 94, ${0.3 + factor * 0.7})`; // Compression = Red
+          } else {
+            const factor = Math.min(1, (ratio - 1) * 2.5);
+            color = `rgba(59, 130, 246, ${0.3 + factor * 0.7})`; // Rarefaction = Blue
+          }
+
+          ctxSqLat.beginPath();
+          ctxSqLat.moveTo(p1.x, p1.y);
+          ctxSqLat.lineTo(p2.x, p2.y);
+          ctxSqLat.strokeStyle = color;
+          ctxSqLat.lineWidth = 2.5;
+          ctxSqLat.stroke();
+        }
+      }
+
+      // 3. Draw Vertical Bonds
+      for (let r = 0; r < numRows - 1; r++) {
+        for (let c = 0; c < numCols; c++) {
+          const p1 = grid[r][c];
+          const p2 = grid[r + 1][c];
+
+          ctxSqLat.beginPath();
+          ctxSqLat.moveTo(p1.x, p1.y);
+          ctxSqLat.lineTo(p2.x, p2.y);
+          ctxSqLat.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+          ctxSqLat.lineWidth = 1;
+          ctxSqLat.stroke();
+        }
+      }
+
+      // 4. Draw Atoms
+      for (let r = 0; r < numRows; r++) {
+        for (let c = 0; c < numCols; c++) {
+          const p = grid[r][c];
+          const isHighlight = (c === highlightCol);
+
+          ctxSqLat.beginPath();
+          ctxSqLat.arc(p.x, p.y, isHighlight ? 5.5 : 3.5, 0, Math.PI * 2);
+          ctxSqLat.fillStyle = isHighlight ? '#f59e0b' : '#cbd5e1';
+          ctxSqLat.fill();
+        }
+      }
+
+      // 5. Draw Bottom Density Curve
+      const curveY = h - 35;
+      ctxSqLat.beginPath();
+      for (let x = paddingX; x <= w - paddingX; x += 2) {
+        const phase = k * x - tSqLat;
+        const strain = -A * 0.75 * Math.cos(phase);
+        const y = curveY + strain;
+
+        if (x === paddingX) ctxSqLat.moveTo(x, y);
+        else ctxSqLat.lineTo(x, y);
+      }
+      ctxSqLat.strokeStyle = '#38bdf8';
+      ctxSqLat.lineWidth = 2;
+      ctxSqLat.stroke();
+
+      // Density baseline
+      ctxSqLat.beginPath();
+      ctxSqLat.moveTo(paddingX, curveY);
+      ctxSqLat.lineTo(w - paddingX, curveY);
+      ctxSqLat.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+      ctxSqLat.setLineDash([2, 2]);
+      ctxSqLat.stroke();
+      ctxSqLat.setLineDash([]);
+
+      ctxSqLat.fillStyle = '#94a3b8';
+      ctxSqLat.font = '11px sans-serif';
+      ctxSqLat.fillText('Lattice Compression / Density Profile', paddingX, curveY - 22);
+
+      if (runningSqLat) tSqLat += spd;
+      requestAnimationFrame(animateSqLat);
+    }
+
+    // Start animation loop
+    requestAnimationFrame(animateSqLat);
+  </script>
+  
+  <!-- Simulation 3 Script: Off-Axis Hexagonal Lattice -->
   <script>
     const canvasHexLat = document.getElementById('latticeCanvasHex');
     const ctxHexLat = canvasHexLat.getContext('2d');
@@ -177,7 +949,6 @@
     const angleValLabel = document.getElementById('angleVal');
     const ampInputHexLat = document.getElementById('ampHexLat');
     const transverseInput = document.getElementById('transverse');
-    //const speedInputHexLat = { value: 2 };
     const playBtnHexLat = document.getElementById('playBtnHexLat');
 
     let runningHexLat = true;
@@ -385,3 +1156,4 @@
   </script>
 </body>
 </html>
+

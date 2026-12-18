@@ -1,6 +1,7 @@
 import sys
 import os
 import time
+import json
 from http import cookies
 from http.server import HTTPServer
 from importlib import import_module
@@ -107,6 +108,56 @@ def serve_css(path, Handler, params=None):
     except FileNotFoundError as e:
         Handler.file_not_found(e)
 
+def serve_image(path, ext, handler, params=None):
+    if "API_9" in path:
+        path = path.replace("API_9", "../API_9")
+    elif "API_8" in path:
+        path = path.replace("API_8", "../API_8")
+    extToMimeTypeMap = {
+        ".svg": "image/svg+xml",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".png": "image/png",
+        ".webp": "image/webp",
+        ".gif": "image/gif",
+    }
+    try:
+        mimetype = extToMimeTypeMap[ext]
+        with open(path, "rb") as f:
+            img = f.read()
+        handler.send_response(200)
+        handler.send_header("content-type", mimetype)
+        handler.send_header("content-length", len(img))
+        handler.send_header("last-modified", handler.date_time_string(os.path.getmtime(path)))
+        handler.send_header("cache-control", "max-age=31536000, immutable")
+        handler.end_headers()
+        handler.wfile.write(img)
+    except IndexError:
+        handler.send_error(400, "Image type not supported.")
+    except FileNotFoundError as e:
+        handler.file_not_found(e)
+        
+def serve_code(path, ext, handler, params=None):
+    extToMimeTypeMap_code = {
+        ".js": ("application/javascript", "max-age=30000, must-revalidate"),
+        ".wasm": ("application/wasm", "max-age=31536000, immutable"),
+    }
+    try:
+        mimetype, cache_control = extToMimeTypeMap_code[ext]
+        with open(path, "rb") as f:
+            code = f.read()
+        handler.send_response(200)
+        handler.send_header("content-type", mimetype)
+        handler.send_header("content-length", len(code))
+        handler.send_header("last-modified", handler.date_time_string(os.path.getmtime(path)))
+        handler.send_header("cache-control", cache_control)
+        handler.end_headers()
+        handler.wfile.write(code)
+    except IndexError:
+        handler.send_error(400, "Code type not supported.")
+    except FileNotFoundError as e:
+        handler.file_not_found(e)
+
 def serve_python(path, Handler, params=None):
     try:
         if path[-3:] == ".py":
@@ -152,6 +203,20 @@ class Handler(UpgradedBaseHTTPRequestHandler):
         self.log_error(f"FileNotFoundError: {error}")
         self.send_error(404)
         self.end_headers()
+    
+    def fail(self, message="", code=400):
+        if isinstance(message, str):
+            ctype = "text/html"
+        else:
+            ctype = "application/json"
+            message = json.dumps(message)
+        message = message.encode("utf-8")
+        self.send_response(code)
+        self.send_header("content-type", ctype)
+        self.send_header("content-length", len(message))
+        self.end_headers()
+        self.wfile.write(message)
+        return
     
     def send_cookie(self, cookie):
         if not hasattr(self, "_headers_buffer"):
@@ -214,7 +279,6 @@ class Handler(UpgradedBaseHTTPRequestHandler):
         
         #Set path to welcome page if no path or 'index' provided
         path = "/index.html" if req.path == "/" else req.path
-
         
         #Check file extension
         ext = get_extension(path)
@@ -236,6 +300,12 @@ class Handler(UpgradedBaseHTTPRequestHandler):
                 Handler.send_error(404)
                 Handler.end_headers()
             serve_ico(path, self)
+        
+        elif ext in [".svg", ".jpg", ".webp", ".png", ".jpeg", ".gif"]:
+            serve_image(path, ext, self)
+        
+        elif ext in [".js", ".wasm"]:
+            serve_code(path, ext, self)
         
         else:
             #Deals primarily with .html extensions but will catch others
@@ -286,6 +356,8 @@ class Handler(UpgradedBaseHTTPRequestHandler):
         elif content_type.startswith("multipart/form-data"):
             mp_data = decoder.MultipartDecoder(self.rfile.read(content_length), content_type)
             request_content = {"mp-data": mp_data}
+        elif content_type.startswith("application/json"):
+            request_content = json.loads(self.rfile.read(content_length).decode('utf-8'))
         else:
             request_content = self.rfile.read(content_length).decode('utf-8')
         
@@ -343,3 +415,4 @@ def run(server_class=HTTPServer, handler_class=Handler):
 if __name__=="__main__":
     session_manager = SessionManager(soft_timeout=1200, hard_timeout=7200)
     run()
+
